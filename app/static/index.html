@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlitrAI — Content Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #e4e4e7;
+    --border-hover: #d4d4d8;
+    --text-primary: #18181b;
+    --text-secondary: #71717a;
+    --text-muted: #a1a1aa;
+    --accent: #18181b;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Navigation Bar */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--accent);
+  }
+
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .status-tag {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #22c55e;
+  }
+
+  /* Two Column Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 40px;
+  }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* Minimal Form Section */
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Minimal Dropzone */
+  .file-dropzone {
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color 0.15s ease;
+  }
+
+  .file-dropzone:hover {
+    border-color: var(--border-hover);
+  }
+
+  .dropzone-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  input[type="file"] { display: none; }
+
+  .image-preview-wrapper {
+    display: none;
+    margin-top: 10px;
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .image-preview-wrapper img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .btn-remove-file {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* Submit Button */
+  .btn-primary {
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Jobs List */
+  .jobs-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Job Items */
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .job-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .job-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 12px;
+    text-transform: capitalize;
+  }
+
+  .status-badge.completed { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .status-badge.processing, .status-badge.pending { background: #fefce8; color: #854d0e; border: 1px solid #fef08a; }
+  .status-badge.failed { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .job-prompt {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .job-result-img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .job-error {
+    font-size: 12px;
+    color: #991b1b;
+    background: #fef2f2;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .spinner-sm {
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1>GlitrAI Content Engine</h1>
+      </div>
+      <div class="status-tag">
+        <span class="status-dot"></span> Ready
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Create Panel -->
+      <div>
+        <div class="section-title">New Generation</div>
+        <div class="form-card">
+          <form id="genForm">
+            <div class="field">
+              <label for="productName">Product Name</label>
+              <input type="text" id="productName" placeholder="e.g. Florentine Wooden Salad Bowl" required>
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description" placeholder="Short description of the product..." required></textarea>
+            </div>
+
+            <div class="field">
+              <label>Product Reference Image</label>
+              <div class="file-dropzone" id="dropzone">
+                <span class="dropzone-label" id="dropzoneLabel">Choose file or drag here</span>
+                <input type="file" id="referenceImage" accept="image/*">
+              </div>
+              <div class="image-preview-wrapper" id="previewWrap">
+                <img id="previewImg" src="" alt="Selected image">
+                <button type="button" class="btn-remove-file" id="btnRemoveFile">Remove</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">Generate</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Jobs History -->
+      <div>
+        <div class="jobs-header-row">
+          <div class="section-title" style="margin-bottom:0">Generations</div>
+          <span id="jobCount" style="font-size:12px; color:var(--text-secondary);">0 items</span>
+        </div>
+
+        <div class="job-list" id="jobsList">
+          <div class="empty-state">
+            No generations yet. Create your first product generation on the left.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "";
+
+// Drag and drop setup
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("referenceImage");
+const previewWrap = document.getElementById("previewWrap");
+const previewImg = document.getElementById("previewImg");
+const btnRemoveFile = document.getElementById("btnRemoveFile");
+
+dropzone.addEventListener("click", () => fileInput.click());
+
+['dragenter', 'dragover'].forEach(name => {
+  dropzone.addEventListener(name, (e) => { e.preventDefault(); dropzone.style.borderColor = "var(--accent)"; });
+});
+
+['dragleave', 'drop'].forEach(name => {
+  dropzone.addEventListener(name, (e) => { e.preventDefault(); dropzone.style.borderColor = "var(--border)"; });
+});
+
+dropzone.addEventListener("drop", (e) => {
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    fileInput.files = e.dataTransfer.files;
+    renderPreview(e.dataTransfer.files[0]);
+  }
+});
+
+fileInput.addEventListener("change", (e) => {
+  if (e.target.files[0]) renderPreview(e.target.files[0]);
+});
+
+function renderPreview(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    previewImg.src = e.target.result;
+    previewWrap.style.display = "block";
+    dropzone.style.display = "none";
+  };
+  reader.readAsDataURL(file);
+}
+
+btnRemoveFile.addEventListener("click", (e) => {
+  e.stopPropagation();
+  fileInput.value = "";
+  previewWrap.style.display = "none";
+  dropzone.style.display = "block";
+});
+
+// Fetch & Render
+async function fetchJobs() {
+  try {
+    const res = await fetch(`${API_BASE}/jobs`);
+    const jobs = await res.json();
+    renderJobs(jobs);
+  } catch (err) {
+    console.error("Fetch error:", err);
+  }
+}
+
+function renderJobs(jobs) {
+  const listEl = document.getElementById("jobsList");
+  const countEl = document.getElementById("jobCount");
+  countEl.textContent = `${jobs.length} item${jobs.length !== 1 ? 's' : ''}`;
+
+  if (!jobs || jobs.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        No generations yet. Create your first product generation on the left.
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  jobs.forEach(job => {
+    const card = document.createElement("div");
+    card.className = "job-card";
+
+    let badge = "";
+    if (job.status === "completed") {
+      badge = `<span class="status-badge completed">completed</span>`;
+    } else if (job.status === "processing" || job.status === "pending") {
+      badge = `<span class="status-badge processing"><span class="spinner-sm"></span> ${job.status}</span>`;
+    } else {
+      badge = `<span class="status-badge failed">failed</span>`;
+    }
+
+    let promptHtml = job.generated_prompt 
+      ? `<div class="job-prompt">${job.generated_prompt}</div>` 
+      : "";
+
+    let resultHtml = job.result_image_path 
+      ? `<img class="job-result-img" src="${job.result_image_path}" alt="${job.product_name}" onerror="this.style.display='none'">` 
+      : "";
+
+    let errorHtml = job.error_message 
+      ? `<div class="job-error">${job.error_message}</div>` 
+      : "";
+
+    card.innerHTML = `
+      <div class="job-card-header">
+        <span class="job-title">${job.product_name}</span>
+        ${badge}
+      </div>
+      ${promptHtml}
+      ${resultHtml}
+      ${errorHtml}
+    `;
+
+    listEl.appendChild(card);
+  });
+}
+
+// Form Submit
+document.getElementById("genForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const submitBtn = document.getElementById("submitBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+
+  const formData = new FormData();
+  formData.append("product_name", document.getElementById("productName").value);
+  formData.append("description", document.getElementById("description").value);
+  if (fileInput.files[0]) {
+    formData.append("reference_image", fileInput.files[0]);
+  }
+
+  try {
+    await fetch(`${API_BASE}/generate`, { method: "POST", body: formData });
+    document.getElementById("genForm").reset();
+    fileInput.value = "";
+    previewWrap.style.display = "none";
+    dropzone.style.display = "block";
+    fetchJobs();
+  } catch (err) {
+    alert("Submission error: " + err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Generate";
+  }
+});
+
+fetchJobs();
+setInterval(fetchJobs, 3000);
+</script>
+</body>
+</html>
